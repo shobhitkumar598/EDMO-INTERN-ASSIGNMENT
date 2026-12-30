@@ -1,0 +1,1 @@
+{"name":"edmo-campaign-planner","version":"1.0.0","scripts":{"start":"node server.js","test":"node --test"},"dependencies":{"pg":"^8.13.0"},"engines":{"node":">=20"}}

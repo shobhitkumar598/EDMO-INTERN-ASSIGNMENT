@@ -1,0 +1,20 @@
+{
+  "plan": null,
+  "audit": [
+    {
+      "user": "shobhit2018a@gmail.com",
+      "time": "2026-12-30T14:12:35.531Z",
+      "action": "Registered new account: Shobhit Kumar (advisor)"
+    }
+  ],
+  "history": [],
+  "users": [
+    {
+      "name": "Shobhit Kumar",
+      "email": "shobhit2018a@gmail.com",
+      "role": "advisor",
+      "passwordHash": "4180081fc5b9da3dddb0d6d3b17892a0:939953d725ac1865a444507ac69937dd9e57349d883851777ae3551377a5178c588f3484fd6c39874c1dbdb43413e44f6f09f4b784bd3ee4acc772e4d30a3db2",
+      "createdAt": "2026-12-30T14:12:35.531Z"
+    }
+  ]
+}

@@ -1,0 +1,1302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EDMO 360 Campaign Planner | Connected University</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+:root{
+  color-scheme:light dark;
+  --bg:#f2f4fc;--surface:#ffffff;--subtle:#f6f8ff;--ink:#141b41;--muted:#5c668f;
+  --line:#dde2f2;--main:#4348e5;--main-2:#6c5ce7;--main-hover:#3135c2;
+  --hi:#ffc94d;--hi-ink:#17204a;--teal:#0d9488;--teal-bg:#e6f7f5;
+  --ok:#137333;--ok-bg:#e6f4ea;--err:#b3261e;--err-bg:#fce8e6;--warn:#9a6100;--warn-bg:#fef4d6;
+  --sidebar-bg:#141a46;--sidebar-ink:#eef0ff;--sidebar-muted:#9ca6d8;
+  --shadow:0 10px 30px rgba(20,27,65,.06);--shadow-lg:0 18px 44px rgba(20,27,65,.12);
+  --radius:16px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#0b0f22;--surface:#141a35;--subtle:#1b2244;--ink:#edf0ff;--muted:#9aa5d1;
+    --line:#28315c;--main:#6e74ff;--main-2:#8e7dff;--main-hover:#858aff;
+    --teal:#2dd4bf;--teal-bg:#123332;
+    --ok:#7ad396;--ok-bg:#133120;--err:#f28b82;--err-bg:#3b1a19;--warn:#fdd663;--warn-bg:#352910;
+    --sidebar-bg:#0d1229;--sidebar-ink:#f2f4ff;--sidebar-muted:#8d97c7;
+    --shadow:0 10px 30px rgba(0,0,0,.35);--shadow-lg:0 18px 44px rgba(0,0,0,.5);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100vh}
+body{
+  background:var(--bg);color:var(--ink);
+  font:15.5px/1.5 'Source Sans 3',system-ui,-apple-system,sans-serif;
+}
+h1,h2,h3,h4{font-family:'Bricolage Grotesque',sans-serif;line-height:1.18;margin:0}
+p{margin:.35rem 0}
+.muted{color:var(--muted);font-size:.9rem}
+
+/* Toast Alert */
+#msg{
+  position:fixed;top:1rem;right:1rem;z-index:100;max-width:min(28rem,calc(100vw - 2rem));
+  padding:.75rem 1rem;border-radius:12px;box-shadow:var(--shadow-lg);
+  display:flex;align-items:center;gap:.75rem;font-weight:600;
+  animation:slideIn .2s ease-out;
+}
+#msg:empty{display:none}
+#msg.error{background:var(--err);color:#fff}
+#msg.success{background:var(--ok);color:#fff}
+#msg.info{background:var(--main);color:#fff}
+#msg button{background:rgba(255,255,255,.22);color:#fff;border:0;border-radius:6px;padding:.1rem .5rem;margin:0;cursor:pointer;font-size:1rem}
+@keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Auth Layout */
+.auth-page{
+  min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr;
+  background:linear-gradient(135deg,#131845 0%,#232875 45%,#3c3fd6 100%);
+}
+.auth-brand{
+  color:#fff;padding:3rem clamp(1.5rem,5vw,4.5rem);display:flex;flex-direction:column;justify-content:space-between;
+  position:relative;overflow:hidden;
+}
+.auth-brand::after{
+  content:'';position:absolute;width:28rem;height:28rem;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,201,77,.22),transparent 68%);
+  right:-8rem;bottom:-8rem;pointer-events:none;
+}
+.logo-row{display:flex;align-items:center;gap:.7rem;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:1.3rem}
+.logo-mark{
+  width:2.5rem;height:2.5rem;border-radius:11px;background:var(--hi);color:var(--hi-ink);
+  display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex-shrink:0;
+}
+.auth-pitch h1{font-size:clamp(2rem,3.6vw,3rem);line-height:1.1;letter-spacing:-.03em;margin-bottom:1rem}
+.auth-pitch p{color:rgba(255,255,255,.82);font-size:1.08rem;max-width:30rem}
+.auth-features{display:grid;gap:.75rem;margin-top:1.75rem;max-width:29rem}
+.auth-feat{
+  display:flex;align-items:center;gap:.75rem;background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.14);padding:.7rem .95rem;border-radius:12px;font-size:.95rem;
+}
+.auth-feat svg{flex-shrink:0;color:var(--hi)}
+.auth-panel{
+  background:var(--bg);display:grid;place-items:center;padding:2rem 1.25rem;
+  border-top-left-radius:28px;border-bottom-left-radius:28px;
+}
+.auth-card{
+  width:100%;max-width:27.5rem;background:var(--surface);border:1px solid var(--line);
+  border-radius:20px;padding:1.85rem;box-shadow:var(--shadow-lg);
+}
+.auth-card h2{font-size:1.6rem;margin-bottom:.25rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:.35rem;background:var(--subtle);padding:.3rem;border-radius:11px;border:1px solid var(--line);margin:1.1rem 0}
+.tabs button{background:none;color:var(--muted);border:0;border-radius:8px;padding:.55rem;margin:0;font-weight:700;cursor:pointer}
+.tabs button.active{background:var(--main);color:#fff;box-shadow:0 4px 12px rgba(67,72,229,.28)}
+.demo-box{
+  margin-top:1rem;padding:.75rem .9rem;background:var(--subtle);border:1px dashed var(--line);
+  border-radius:10px;font-size:.86rem;color:var(--muted);
+}
+.demo-box code{background:var(--bg);padding:.1rem .35rem;border-radius:5px;color:var(--ink)}
+
+/* App Shell */
+.shell{display:grid;grid-template-columns:252px 1fr;min-height:100vh}
+.sidebar{
+  background:var(--sidebar-bg);color:var(--sidebar-ink);padding:1.25rem .9rem;
+  display:flex;flex-direction:column;gap:1.1rem;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.side-brand{display:flex;align-items:center;gap:.65rem;padding:.2rem .4rem .8rem;border-bottom:1px solid rgba(255,255,255,.1)}
+.side-brand strong{display:block;font-family:'Bricolage Grotesque',sans-serif;font-size:1.08rem;line-height:1.15}
+.side-brand small{color:var(--sidebar-muted);font-size:.8rem}
+.nav-group{display:flex;flex-direction:column;gap:.25rem}
+.nav-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--sidebar-muted);padding:.3rem .65rem;font-weight:700}
+.nav-btn{
+  width:100%;display:flex;align-items:center;gap:.7rem;padding:.65rem .75rem;margin:0;
+  background:transparent;color:var(--sidebar-muted);border:0;border-radius:10px;
+  font:600 .95rem 'Source Sans 3',sans-serif;text-align:left;cursor:pointer;transition:all .15s;
+}
+.nav-btn svg{width:18px;height:18px;flex-shrink:0}
+.nav-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-btn.active{background:linear-gradient(90deg,var(--main),var(--main-2));color:#fff;box-shadow:0 6px 16px rgba(67,72,229,.35)}
+.nav-pill{
+  margin-left:auto;background:rgba(255,255,255,.15);color:#fff;font-size:.74rem;
+  padding:.08rem .5rem;border-radius:999px;font-weight:700;
+}
+.nav-pill.hi{background:var(--hi);color:var(--hi-ink)}
+.side-footer{
+  margin-top:auto;padding:.85rem;border-radius:14px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.1);
+}
+.side-user{display:flex;align-items:center;gap:.6rem;margin-bottom:.65rem}
+.avatar{
+  width:2.3rem;height:2.3rem;border-radius:50%;background:var(--hi);color:var(--hi-ink);
+  display:grid;place-items:center;font-weight:800;font-family:'Bricolage Grotesque',sans-serif;font-size:.9rem;flex-shrink:0;
+}
+.side-user strong{display:block;font-size:.92rem;line-height:1.15;color:#fff;overflow-wrap:anywhere}
+.side-user span{font-size:.75rem;color:var(--sidebar-muted);text-transform:uppercase;letter-spacing:.04em}
+.side-logout{
+  width:100%;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.18);
+  padding:.45rem;border-radius:8px;font-weight:600;cursor:pointer;margin:0;
+}
+.side-logout:hover{background:rgba(255,255,255,.2)}
+
+/* Content Area */
+.workspace{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--line);
+  padding:.9rem clamp(1rem,2.5vw,2rem);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+  position:sticky;top:0;z-index:10;
+}
+.topbar-title h1{font-size:1.35rem;letter-spacing:-.02em}
+.topbar-title small{color:var(--muted);font-size:.86rem}
+.topbar-actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.content{padding:1.35rem clamp(1rem,2.5vw,2rem) 3rem;max-width:80rem;width:100%;margin:0 auto}
+
+/* Cards & Grids */
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.35rem;margin-bottom:1.15rem;box-shadow:var(--shadow);
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.9rem}
+.card-head h2,.card-head h3{font-size:1.15rem}
+
+.hero{
+  background:linear-gradient(125deg,#1d2266 0%,#393fd4 58%,#6652ea 100%);
+  color:#fff;border-radius:20px;padding:1.7rem 1.85rem;margin-bottom:1.25rem;
+  display:flex;align-items:center;justify-content:space-between;gap:1.25rem;flex-wrap:wrap;
+  position:relative;overflow:hidden;box-shadow:var(--shadow-lg);
+}
+.hero::after{
+  content:'';position:absolute;width:19rem;height:19rem;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,201,77,.28),transparent 65%);
+  right:-4rem;top:-6rem;pointer-events:none;
+}
+.hero-copy{position:relative;z-index:1;max-width:38rem}
+.hero-copy .hero-tag{
+  display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.16);
+  padding:.22rem .7rem;border-radius:999px;font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;
+}
+.hero-copy h2{font-size:clamp(1.45rem,2.4vw,1.95rem);letter-spacing:-.02em;margin-bottom:.35rem}
+.hero-copy p{color:rgba(255,255,255,.86);font-size:1rem;margin:0}
+.hero-actions{position:relative;z-index:1;display:flex;gap:.55rem;flex-wrap:wrap}
+.btn-hi{background:var(--hi);color:var(--hi-ink);font-weight:700}
+.btn-hi:hover{background:#ffd56b}
+.btn-glass{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.btn-glass:hover{background:rgba(255,255,255,.24)}
+
+/* KPIs */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:1rem;margin-bottom:1.25rem}
+.kpi{
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.15rem 1.2rem;
+  box-shadow:var(--shadow);display:flex;flex-direction:column;gap:.3rem;position:relative;overflow:hidden;
+}
+.kpi-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.kpi-icon{
+  width:2.35rem;height:2.35rem;border-radius:11px;display:grid;place-items:center;flex-shrink:0;
+}
+.kpi-icon.blue{background:color-mix(in srgb,var(--main) 14%,transparent);color:var(--main)}
+.kpi-icon.teal{background:var(--teal-bg);color:var(--teal)}
+.kpi-icon.ok{background:var(--ok-bg);color:var(--ok)}
+.kpi-icon.warn{background:var(--warn-bg);color:var(--warn)}
+.kpi-label{font-size:.82rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.kpi strong{font-family:'Bricolage Grotesque',sans-serif;font-size:1.7rem;letter-spacing:-.02em;line-height:1.1}
+.kpi small{color:var(--muted);font-size:.84rem}
+
+/* Grids */
+.grid-2{display:grid;grid-template-columns:1.35fr 1fr;gap:1.15rem;margin-bottom:1.15rem}
+.grid-even{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.15rem;margin-bottom:1.15rem}
+.grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.95rem}
+.grid-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(12.5rem,1fr));gap:.9rem}
+
+/* Quick Actions & Templates */
+.qa-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1rem;
+  cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:.4rem;
+  transition:transform .14s,border-color .14s,box-shadow .14s;color:var(--ink);margin:0;
+}
+.qa-card:hover{transform:translateY(-2px);border-color:var(--main);box-shadow:var(--shadow)}
+.qa-card strong{font-size:.98rem}
+.qa-card span{font-size:.84rem;color:var(--muted);font-weight:400}
+
+.tpl-card{
+  background:var(--subtle);border:1px solid var(--line);border-radius:14px;padding:1.05rem;
+  display:flex;flex-direction:column;gap:.45rem;
+}
+.tpl-card h4{font-size:1.02rem}
+.tpl-meta{display:flex;gap:.4rem;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+
+/* Charts */
+.chart-box{width:100%;overflow:hidden}
+.chart-box svg{width:100%;height:auto;display:block}
+.donut-wrap{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.funnel-row{margin:.62rem 0}
+.funnel-head{display:flex;justify-content:space-between;font-size:.88rem;font-weight:600;margin-bottom:.22rem}
+.bar-wrap{width:100%;height:.62rem;background:var(--line);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;background:linear-gradient(90deg,var(--main),var(--main-2));border-radius:999px;transition:width .3s}
+.bar-fill.ok{background:var(--ok)}
+.bar-fill.over{background:var(--err)}
+.bar-fill.teal{background:var(--teal)}
+
+/* Timeline */
+.timeline{display:flex;flex-direction:column;gap:.75rem}
+.tl-item{display:flex;gap:.75rem;align-items:flex-start;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
+.tl-item:last-child{border-bottom:0;padding-bottom:0}
+.tl-dot{width:.62rem;height:.62rem;border-radius:50%;background:var(--main);margin-top:.45rem;flex-shrink:0}
+.tl-body{min-width:0;flex:1}
+.tl-body strong{display:block;font-size:.93rem;overflow-wrap:anywhere}
+.tl-body span{font-size:.82rem;color:var(--muted)}
+
+/* Stepper */
+.stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-bottom:1.15rem}
+.step{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;
+  display:flex;align-items:center;gap:.55rem;font-size:.9rem;font-weight:600;color:var(--muted);
+}
+.step b{
+  width:1.65rem;height:1.65rem;border-radius:50%;display:grid;place-items:center;
+  background:var(--subtle);border:1px solid var(--line);font-size:.82rem;flex-shrink:0;
+}
+.step.done{color:var(--ok);border-color:var(--ok);background:var(--ok-bg)}
+.step.done b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.step.current{color:var(--main);border-color:var(--main);box-shadow:0 0 0 2px color-mix(in srgb,var(--main) 18%,transparent)}
+.step.current b{background:var(--main);color:#fff;border-color:var(--main)}
+
+/* Forms & Controls */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14.5rem,1fr));gap:.85rem}
+.channel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(16.5rem,1fr));gap:.9rem}
+.channel-card{margin:0;border:1px solid var(--line);border-radius:13px;padding:1rem;background:var(--subtle);transition:border-color .15s}
+.channel-card:has(:checked){border-color:var(--main);background:var(--surface);box-shadow:inset 0 0 0 2px var(--main)}
+.channel-head{display:flex;align-items:center;justify-content:space-between;gap:.4rem;margin-bottom:.35rem}
+.channel-head label{margin:0;display:flex;align-items:center;gap:.45rem;font-weight:700;cursor:pointer}
+.est-badge{display:inline-block;margin-top:.35rem;font-size:.85rem;font-weight:700;color:var(--main)}
+
+[data-asset]{margin:0 0 1rem;border:1px solid var(--line);border-radius:14px;padding:1.15rem;background:var(--subtle)}
+.asset-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.65rem;flex-wrap:wrap}
+label{display:block;margin:.45rem 0;font-weight:600;font-size:.92rem}
+.label-row{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.char-count{font-size:.8rem;font-weight:600;color:var(--muted)}
+.char-count.over{color:var(--err)}
+
+input:not([type=checkbox]),select,textarea{
+  display:block;width:100%;font:inherit;color:inherit;
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:.55rem .75rem;margin-top:.22rem;
+}
+textarea{min-height:4.2rem;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid color-mix(in srgb,var(--main) 35%,transparent);border-color:var(--main)}
+input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--main);vertical-align:middle}
+.check-inline{display:flex;align-items:flex-start;gap:.55rem;font-weight:600;cursor:pointer}
+.check-inline input{margin-top:.22rem;flex-shrink:0}
+
+button,.btn-link{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  font:600 .93rem 'Source Sans 3',sans-serif;text-decoration:none;
+  background:var(--main);color:#fff;border:1px solid transparent;border-radius:9px;
+  padding:.55rem 1rem;margin:0;cursor:pointer;transition:all .15s;
+}
+button:hover,.btn-link:hover{background:var(--main-hover)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.ghost,.btn-link.ghost,button[value=edit],button[value=regenerate]{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+button.ghost:hover,.btn-link.ghost:hover,button[value=edit]:hover,button[value=regenerate]:hover{background:var(--subtle);border-color:var(--main)}
+button.danger{background:none;color:var(--err);border:1px solid var(--err)}
+button.danger:hover{background:var(--err-bg)}
+button.chip{
+  background:var(--subtle);color:var(--ink);border:1px solid var(--line);
+  border-radius:999px;padding:.32rem .85rem;font-size:.85rem;
+}
+button.chip:hover{border-color:var(--main);color:var(--main)}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.6rem}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:.25rem;padding:.18rem .6rem;border-radius:999px;font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok)}
+.badge.err{background:var(--err-bg);color:var(--err)}
+.badge.warn{background:var(--warn-bg);color:var(--warn)}
+.badge.info{background:color-mix(in srgb,var(--main) 13%,transparent);color:var(--main)}
+.badge.teal{background:var(--teal-bg);color:var(--teal)}
+
+/* Previews */
+.preview{background:linear-gradient(135deg,#1d2266,#3338a8);color:#fff;border-radius:11px;padding:1.15rem;margin:.5rem 0 .8rem}
+.preview b{display:block;font-size:1.2rem;margin-bottom:.25rem}
+.preview p{margin:.25rem 0 .7rem;opacity:.92}
+.preview i{display:block;background:#fff;color:#444;border-radius:7px;padding:.38rem .6rem;margin:.35rem 0;font-style:normal;font-size:.9rem}
+.preview em{display:inline-block;background:var(--hi);color:var(--hi-ink);border-radius:7px;padding:.35rem .9rem;font-style:normal;font-weight:700;font-size:.88rem}
+.ad-preview{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--main);border-radius:9px;padding:.75rem 1rem;margin:.5rem 0 .8rem}
+.ad-preview small{color:var(--ok);font-weight:700;font-size:.76rem;text-transform:uppercase}
+.ad-preview b{display:block;color:var(--main);font-size:1.05rem;margin:.15rem 0}
+.ad-preview p{margin:0;font-size:.92rem;color:var(--muted)}
+.promise-warn{color:var(--err);font-size:.86rem;font-weight:600;margin:.35rem 0}
+.live-banner{background:var(--ok-bg);border:1px solid var(--ok);border-radius:13px;padding:1rem 1.15rem;margin-top:.85rem}
+.confirm-box{background:var(--warn-bg);border:1px solid var(--warn);border-radius:11px;padding:.85rem 1rem;margin-top:.7rem;display:flex;align-items:center;gap:.65rem;flex-wrap:wrap}
+
+/* Tables & Empty States */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin:.6rem 0}
+.search-input{max-width:19rem;margin:0 !important}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:.6rem .7rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);background:var(--subtle)}
+tr:last-child td{border-bottom:0}
+.empty{text-align:center;padding:2.4rem 1.25rem}
+.empty-icon{
+  width:3.5rem;height:3.5rem;border-radius:16px;background:var(--subtle);color:var(--main);
+  display:grid;place-items:center;margin:0 auto .8rem;border:1px solid var(--line);
+}
+.public-wrap{min-height:100vh;display:grid;place-items:center;padding:2rem 1rem;background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--main) 8%,var(--bg)))}
+.public-card{width:100%;max-width:30rem;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:2rem;box-shadow:var(--shadow-lg)}
+
+/* Profile Matrix */
+.perm-list{display:grid;gap:.55rem}
+.perm-row{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.6rem .85rem;background:var(--subtle);border:1px solid var(--line);border-radius:10px}
+
+@media(max-width:960px){
+  .auth-page{grid-template-columns:1fr}
+  .auth-brand{padding:2rem 1.5rem 1.25rem}
+  .auth-features{display:none}
+  .auth-panel{border-radius:24px 24px 0 0;padding:1.5rem 1rem 2.5rem}
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;flex-direction:column;gap:.75rem;padding:.85rem}
+  .nav-group{flex-direction:row;overflow-x:auto;padding-bottom:.2rem}
+  .nav-label,.side-footer{display:none}
+  .nav-btn{width:auto;white-space:nowrap;padding:.5rem .75rem}
+  .grid-2{grid-template-columns:1fr}
+  .stepper{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="msg" role="alert"></div>
+<div id="app"></div>
+
+<script>
+const PROMISE_RE = /guarantee|assured|(you will|you'll) (be admitted|get (in|a job|hired|promoted))|(admission|placement|salary) (is )?(promised|certain)|100% (placement|admission)/i;
+const PRESETS = [
+  { id: 'mba', tag: 'Most Popular', label: 'MBA Webinar', eventType: 'Webinar', program: 'Online MBA', title: 'Executive MBA Info Webinar', date: '2027-02-10T18:30', audience: 'Working professionals', goal: 120, budget: 5000, desc: 'High-intent webinar targeting mid-career managers exploring flexible online MBA options.' },
+  { id: 'ai', tag: 'High Growth', label: 'Data Science Open House', eventType: 'Open House', program: 'M.S. Data Science', title: 'Virtual AI & Data Open House', date: '2027-03-05T17:00', audience: 'STEM graduates & analysts', goal: 85, budget: 3500, desc: 'Interactive faculty Q&A showcasing applied machine learning projects and curriculum.' },
+  { id: 'career', tag: 'Campus Reach', label: 'Career Talk', eventType: 'Workshop', program: 'Computer Science', title: 'Alumni Tech Career Talk', date: '2027-04-18T19:00', audience: 'Final-year students', goal: 150, budget: 2500, desc: 'Low-CPR awareness campaign inviting seniors to learn directly from engineering alumni.' }
+];
+const BENCHMARKS = [
+  { name: 'Meta', budget: 1250, cpr: 40 },
+  { name: 'LinkedIn', budget: 1250, cpr: 85 },
+  { name: 'Google', budget: 1250, cpr: 55 },
+  { name: 'Retarget', budget: 750, cpr: 30 },
+  { name: 'Email', budget: 500, cpr: 15 },
+  { name: 'Organic', budget: 0, cpr: 25 }
+];
+
+const ICONS = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>',
+  rocket: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>',
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m20 6-11 11-5-5"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  dollar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+  dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>'
+};
+
+let token = sessionStorage.token || '';
+let currentUser = null;
+let state = null;
+let authTab = 'register';
+let prefillEmail = '';
+let activeView = 'dashboard';
+let msgTimer = null;
+let regFilter = '';
+let auditFilter = '';
+let draftPreset = null;
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+const values = f => Object.fromEntries(new FormData(f));
+const fmtDate = iso => { try { return new Date(iso).toLocaleString(); } catch { return iso; } };
+const relTime = iso => {
+  const s = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+  if (s < 45) return 'Just now';
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+};
+const greeting = () => {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+};
+const initials = name => String(name || 'U').split(/\s+/).slice(0, 2).map(w => w[0]?.toUpperCase() || '').join('') || 'U';
+const input = (name, label, type = 'text', value = '', extra = '') =>
+  `<label>${label}<input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`;
+
+function notify(text, kind = 'error') {
+  const el = $('#msg');
+  clearTimeout(msgTimer);
+  if (!text) { el.innerHTML = ''; el.className = ''; return; }
+  el.className = kind;
+  el.innerHTML = `<span>${esc(text)}</span><button type="button" aria-label="Dismiss">&times;</button>`;
+  el.querySelector('button').onclick = () => notify('');
+  if (kind !== 'error') msgTimer = setTimeout(() => notify(''), 5200);
+}
+
+async function call(url, body, method) {
+  const m = method || (body !== undefined ? 'POST' : 'GET');
+  const headers = { authorization: token || '' };
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  const r = await fetch(url, { method: m, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+  let d = {};
+  try { d = await r.json(); } catch {}
+  if (r.status === 401 && url !== '/api/login' && url !== '/api/signup') {
+    token = ''; currentUser = null; state = null;
+    sessionStorage.removeItem('token');
+    showAuth('login');
+    notify(d.error || 'Session expired. Please sign in again.', 'error');
+    return null;
+  }
+  if (!r.ok && url !== '/api/public') notify(d.error || 'Request failed.', 'error');
+  return r.ok ? d : null;
+}
+
+async function send(url, body, successMsg, nextView) {
+  const d = await call(url, body);
+  if (d) {
+    state = d;
+    if (d.user) currentUser = d.user;
+    if (nextView) activeView = nextView;
+    if (successMsg) notify(successMsg, 'success');
+    render();
+  }
+}
+
+async function signOut() {
+  await call('/api/logout', {});
+  token = ''; currentUser = null; state = null; activeView = 'dashboard';
+  sessionStorage.removeItem('token');
+  showAuth('login');
+  notify('You have been signed out.', 'info');
+}
+
+function showAuth(tab = 'register') {
+  authTab = tab;
+  const isReg = authTab === 'register';
+  $('#app').innerHTML = `
+    <div class="auth-page">
+      <aside class="auth-brand">
+        <div class="logo-row"><div class="logo-mark">E3</div><span>EDMO 360</span></div>
+        <div class="auth-pitch">
+          <h1>Plan, review &amp; launch university campaigns faster.</h1>
+          <p>A unified marketing workspace for Connected University — from event brief and channel budgets to compliance checks and live registration tracking.</p>
+          <div class="auth-features">
+            <div class="auth-feat">${ICONS.chart}<span>Interactive KPI dashboard &amp; channel spend analytics</span></div>
+            <div class="auth-feat">${ICONS.shield}<span>Built-in compliance guardrails &amp; approval workflow</span></div>
+            <div class="auth-feat">${ICONS.users}<span>Live public event registration page &amp; CSV export</span></div>
+          </div>
+        </div>
+        <div style="color:rgba(255,255,255,.65);font-size:.86rem">&copy; Connected University · EDMO 360 Campaign Suite</div>
+      </aside>
+      <div class="auth-panel">
+        <div class="auth-card">
+          <h2>${isReg ? 'Create your account' : 'Welcome back'}</h2>
+          <p class="muted">${isReg ? 'Register as a new user to open your campaign dashboard.' : 'Sign in to access your EDMO 360 dashboard.'}</p>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="${isReg}" class="${isReg ? 'active' : ''}" id="tabReg">New Register</button>
+            <button type="button" role="tab" aria-selected="${!isReg}" class="${!isReg ? 'active' : ''}" id="tabLog">Sign In</button>
+          </div>
+          ${isReg ? `
+            <form id="signupForm">
+              ${input('name', 'Full Name', 'text', '', 'required placeholder="e.g. Rahul Sharma" autocomplete="name"')}
+              ${input('email', 'Email Address', 'email', '', 'required placeholder="you@example.edu" autocomplete="email"')}
+              <label>Account Role
+                <select name="role">
+                  <option value="marketing">Marketing (Full dashboard &amp; planner)</option>
+                  <option value="advisor">Advisor (Restricted view demo)</option>
+                </select>
+              </label>
+              ${input('password', 'Password (min 6 characters)', 'password', '', 'required minlength="6" placeholder="Create a password" autocomplete="new-password"')}
+              ${input('confirmPassword', 'Confirm Password', 'password', '', 'required minlength="6" placeholder="Re-enter password" autocomplete="new-password"')}
+              <button style="width:100%;margin-top:.85rem;padding:.7rem">Create Account &amp; Continue</button>
+            </form>
+          ` : `
+            <form id="loginForm">
+              ${input('email', 'Email Address', 'email', prefillEmail, 'required placeholder="you@example.edu" autocomplete="email"')}
+              ${input('password', 'Password', 'password', '', 'required placeholder="Enter your password" autocomplete="current-password"')}
+              <button style="width:100%;margin-top:.85rem;padding:.7rem">Sign In to Dashboard</button>
+            </form>
+            <div class="demo-box">
+              <strong>Quick demo accounts:</strong><br>
+              Marketing (full): <code>marketing@example.edu</code><br>
+              Advisor (limited): <code>advisor@example.edu</code><br>
+              Password: <code>demo</code>
+            </div>
+          `}
+        </div>
+      </div>
+    </div>
+  `;
+  $('#tabReg').onclick = () => { notify(''); showAuth('register'); };
+  $('#tabLog').onclick = () => { notify(''); showAuth('login'); };
+
+  if (isReg) {
+    $('#signupForm').onsubmit = async e => {
+      e.preventDefault();
+      const v = values(e.target);
+      if (v.password !== v.confirmPassword) return notify('Passwords do not match.', 'error');
+      const d = await call('/api/signup', { name: v.name, email: v.email, password: v.password, role: v.role });
+      if (d) {
+        prefillEmail = d.user.email;
+        showAuth('login');
+        notify(`Account created for ${d.user.name}! Please sign in.`, 'success');
+        $('#loginForm input[name="password"]')?.focus();
+      }
+    };
+  } else {
+    $('#loginForm').onsubmit = async e => {
+      e.preventDefault();
+      const d = await call('/api/login', values(e.target));
+      if (d) {
+        token = d.token; currentUser = d.user; sessionStorage.token = token; activeView = 'dashboard';
+        notify('');
+        await loadSession();
+      }
+    };
+  }
+}
+
+async function showRestricted(user) {
+  const pub = await call('/api/public');
+  $('#app').innerHTML = `
+    <div class="public-wrap">
+      <div class="public-card" style="max-width:36rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem">
+          <div class="logo-row"><div class="logo-mark">E3</div><span>EDMO 360</span></div>
+          <span class="badge warn">Advisor Role</span>
+        </div>
+        <h2>Welcome, ${esc(user.name)}</h2>
+        <p class="muted">You are signed in as <strong>${esc(user.email)}</strong>. Advisor accounts have read-only access and cannot edit briefs, approve ads, or launch campaigns.</p>
+        <div class="card" style="margin:1.1rem 0;background:var(--subtle);box-shadow:none">
+          <h3 style="margin-bottom:.35rem">Current Public Event</h3>
+          ${pub ? `<p><strong>${esc(pub.headline)}</strong></p><p class="muted">${esc(pub.description)}</p><div class="btn-row"><a class="btn-link" href="#register" target="_blank">Open Registration Page</a></div>`
+                 : `<p class="muted">No event is currently live for public registration.</p>`}
+        </div>
+        <div class="btn-row">
+          <button type="button" id="switchAcc">Sign out &amp; switch to Marketing</button>
+        </div>
+      </div>
+    </div>
+  `;
+  $('#switchAcc').onclick = signOut;
+}
+
+async function loadSession() {
+  const me = await call('/api/me');
+  if (!me) return;
+  currentUser = me.user;
+  if (me.user.role !== 'marketing') return showRestricted(me.user);
+  const st = await call('/api/state');
+  if (st) { state = st; render(); }
+}
+
+// SVG Charts (pure SVG, crisp & responsive)
+function channelBarSvg(items) {
+  const maxB = Math.max(100, ...items.map(i => +i.budget || 0));
+  const w = 560, h = 225, padL = 48, padR = 14, padT = 18, padB = 42;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const slot = cw / items.length;
+  const bw = Math.min(44, slot * 0.62);
+  const grid = [0, .5, 1].map(t => {
+    const y = padT + ch - t * ch;
+    return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/>
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">$${Math.round(maxB * t)}</text>`;
+  }).join('');
+  const bars = items.map((i, idx) => {
+    const val = +i.budget || 0;
+    const bh = Math.max(4, (val / maxB) * ch);
+    const x = padL + idx * slot + (slot - bw) / 2;
+    const y = padT + ch - bh;
+    const est = i.cpr ? Math.floor(val / i.cpr) : 0;
+    const label = String(i.name || '').replace(' Search', '').replace(' social', '');
+    return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="6" fill="url(#barGrad)"/>
+            <text x="${x + bw / 2}" y="${y - 5}" text-anchor="middle" fill="var(--ink)" font-size="10.5" font-weight="700">${val > 0 ? `~${est}` : 'Free'}</text>
+            <text x="${x + bw / 2}" y="${h - 18}" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">${esc(label)}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Channel budget chart">
+    <defs><linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--main)"/><stop offset="100%" stop-color="var(--main-2)"/></linearGradient></defs>
+    ${grid}${bars}
+  </svg>`;
+}
+
+function trendAreaSvg(goal, actual) {
+  const g = Math.max(20, +goal || 100);
+  const pts = actual > 0
+    ? [0, Math.round(actual * .18), Math.round(actual * .34), Math.round(actual * .52), Math.round(actual * .74), Math.round(actual * .9), actual]
+    : [0, Math.round(g * .08), Math.round(g * .19), Math.round(g * .34), Math.round(g * .56), Math.round(g * .78), g];
+  const labels = ['D1', 'D2', 'D3', 'D4', 'D5', 'D6', 'D7'];
+  const w = 520, h = 195, padL = 38, padR = 16, padT = 18, padB = 34;
+  const cw = w - padL - padR, ch = h - padT - padB;
+  const maxY = Math.max(10, ...pts);
+  const xy = pts.map((v, i) => [padL + (i / (pts.length - 1)) * cw, padT + ch - (v / maxY) * ch]);
+  const line = xy.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const area = `${line} L${xy[xy.length - 1][0].toFixed(1)},${padT + ch} L${xy[0][0].toFixed(1)},${padT + ch} Z`;
+  const grid = [0, .5, 1].map(t => {
+    const y = padT + ch - t * ch;
+    return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--line)" stroke-dasharray="3 4"/>
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)" font-size="11">${Math.round(maxY * t)}</text>`;
+  }).join('');
+  const dots = xy.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--surface)" stroke="var(--teal)" stroke-width="2.5"/>
+    <text x="${p[0]}" y="${h - 12}" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="600">${labels[i]}</text>`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Registration trend chart">
+    <defs><linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="var(--teal)" stop-opacity="0.32"/><stop offset="100%" stop-color="var(--teal)" stop-opacity="0.02"/></linearGradient></defs>
+    ${grid}<path d="${area}" fill="url(#areaGrad)"/><path d="${line}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${dots}
+  </svg>`;
+}
+
+function donutSvg(pct, color = 'var(--main)', label = '') {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct || 0)));
+  const r = 42, c = 2 * Math.PI * r, dash = (clamped / 100) * c;
+  return `<svg width="110" height="110" viewBox="0 0 110 110" style="flex-shrink:0">
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="var(--line)" stroke-width="11"/>
+    <circle cx="55" cy="55" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"
+      stroke-dasharray="${dash} ${c}" transform="rotate(-90 55 55)"/>
+    <text x="55" y="53" text-anchor="middle" fill="var(--ink)" font-family="Bricolage Grotesque" font-size="19" font-weight="800">${clamped}%</text>
+    <text x="55" y="69" text-anchor="middle" fill="var(--muted)" font-size="10.5" font-weight="600">${esc(label)}</text>
+  </svg>`;
+}
+
+function downloadCsv(regs, title) {
+  const csvCell = v => {
+    const s = String(v ?? '');
+    const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+    return `"${safe.replace(/"/g, '""')}"`;
+  };
+  const rows = [['Name', 'Email', 'Consent', 'Registered At'], ...regs.map(r => [r.name, r.email, r.consent ? 'Yes' : 'No', r.time])];
+  const blob = new Blob([rows.map(r => r.map(csvCell).join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(title || 'registrations').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function copyPublicLink() {
+  const link = `${location.origin}${location.pathname}#register`;
+  try { await navigator.clipboard.writeText(link); notify('Public registration link copied!', 'success'); }
+  catch { notify(`Link: ${link}`, 'info'); }
+}
+
+async function loadDemoCampaign() {
+  const pr = PRESETS[0];
+  const b = await call('/api/brief', pr);
+  if (!b) return;
+  const paid = b.plan.options.filter(o => o.id !== 'organic').map(o => ({ id: o.id, budget: o.budget }));
+  const pl = await call('/api/plan', { selected: paid });
+  if (pl) {
+    state = pl;
+    activeView = 'dashboard';
+    notify('Sample MBA Webinar campaign loaded with drafts!', 'success');
+    render();
+  }
+}
+
+const preview = a => {
+  const c = a.content;
+  if (a.id === 'landing') {
+    return `<div class="preview"><b>${esc(c.headline)}</b><p>${esc(c.description)}</p><em>Register</em></div>`;
+  }
+  if (a.id === 'form') {
+    const fields = String(c.fields || '').split(',').map(x => x.trim()).filter(x => x && x !== 'email_consent');
+    return `<div class="preview">${fields.map(x => `<i>${esc(x)}</i>`).join('')}${String(c.fields || '').includes('email_consent') ? `<p>&#9744; ${esc(c.consentLabel)}</p>` : ''}<em>Register</em></div>`;
+  }
+  return `<div class="ad-preview"><small>${esc(a.id)} preview</small><b>${esc(c.headline)}</b><p>${esc(c.description)}</p></div>`;
+};
+
+function regRowsHtml(regs) {
+  const q = regFilter.trim().toLowerCase();
+  const list = q ? regs.filter(r => r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)) : regs;
+  if (!list.length) return `<tr><td colspan="4" class="muted" style="text-align:center;padding:1.5rem">${regs.length ? 'No matching registrations.' : 'No registrations yet. Share the public link once launched!'}</td></tr>`;
+  return list.map(r => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.email)}</td><td><span class="badge ok">Consented</span></td><td>${esc(fmtDate(r.time))}</td></tr>`).join('');
+}
+
+function auditRowsHtml(audit) {
+  const q = auditFilter.trim().toLowerCase();
+  const list = audit.slice().reverse().filter(a => !q || a.user.toLowerCase().includes(q) || a.action.toLowerCase().includes(q));
+  if (!list.length) return `<tr><td colspan="3" class="muted" style="text-align:center;padding:1.5rem">No matching activity found.</td></tr>`;
+  return list.map(a => `<tr><td>${esc(fmtDate(a.time))}</td><td><span class="badge info">${esc(a.user)}</span></td><td>${esc(a.action)}</td></tr>`).join('');
+}
+
+function getStats() {
+  const p = state.plan;
+  const approvedCount = p?.assets?.filter(a => a.approved).length || 0;
+  const assetCount = p?.assets?.length || 0;
+  const pendingCount = assetCount - approvedCount;
+  const allocBudget = p?.assets?.length
+    ? p.options.filter(o => p.assets.some(a => a.id === o.id)).reduce((s, o) => s + (+o.budget || 0), 0)
+    : 0;
+  const totalBudget = p ? +p.brief.budget : 0;
+  const goal = p ? +p.brief.goal : 0;
+  const activeRegs = p?.registrations?.length || 0;
+  const histRegs = state.history.reduce((s, x) => s + (x.registrations?.length || 0), 0);
+  const allApproved = assetCount > 0 && approvedCount === assetCount;
+  const statusText = !p ? 'Ready' : p.launched ? 'Live' : allApproved ? 'Ready to Launch' : assetCount ? 'Drafting' : 'Planning';
+  const statusCls = !p ? 'info' : p.launched ? 'ok' : allApproved ? 'teal' : 'warn';
+  return { p, approvedCount, assetCount, pendingCount, allocBudget, totalBudget, goal, activeRegs, histRegs, totalRegs: activeRegs + histRegs, allApproved, statusText, statusCls };
+}
+
+function viewDashboard(st) {
+  const { p, approvedCount, assetCount, pendingCount, allocBudget, totalBudget, goal, activeRegs, totalRegs, allApproved, statusText } = st;
+  const chartItems = p ? p.options : BENCHMARKS;
+  const approvalPct = assetCount ? Math.round((approvedCount / assetCount) * 100) : 0;
+  const budgetPct = totalBudget ? Math.min(100, Math.round((allocBudget / totalBudget) * 100)) : 0;
+  const recentAudit = state.audit.slice().reverse().slice(0, 6);
+
+  return `
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="hero-tag">${p?.launched ? '&#9679; Campaign Live' : '&#10024; EDMO 360 Workspace'}</span>
+        <h2>${greeting()}, ${esc(currentUser.name.split(' ')[0])}!</h2>
+        <p>${p
+          ? `Active campaign: <strong>${esc(p.brief.title)}</strong> (${esc(p.brief.program)}) — ${p.launched ? `${activeRegs} of ${goal} registrations collected.` : `${approvedCount}/${assetCount} drafts approved.`}`
+          : 'Your marketing command center is ready. Launch a campaign from a template or load a full sample demo in one click.'}</p>
+      </div>
+      <div class="hero-actions">
+        ${!p ? `
+          <button type="button" class="btn-hi" id="heroDemo">&#10024; Load Sample Campaign</button>
+          <button type="button" class="btn-glass" data-go="builder">+ Create New Brief</button>
+        ` : p.launched ? `
+          <a class="btn-link btn-hi" href="#register" target="_blank">Open Public Page</a>
+          <button type="button" class="btn-glass" data-go="registrations">View Registrations</button>
+        ` : `
+          <button type="button" class="btn-hi" data-go="${assetCount ? 'drafts' : 'builder'}">${allApproved ? 'Launch Campaign →' : assetCount ? 'Review Drafts →' : 'Pick Channels →'}</button>
+          <button type="button" class="btn-glass" data-go="builder">Edit Brief</button>
+        `}
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Campaign Status</span><div class="kpi-icon blue">${ICONS.rocket}</div></div>
+        <strong>${statusText}</strong>
+        <small>${p ? esc(p.brief.eventType) + ' · ' + esc(p.brief.program) : 'No active campaign yet'}</small>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Paid Budget</span><div class="kpi-icon warn">${ICONS.dollar}</div></div>
+        <strong>$${(p ? allocBudget : 0).toLocaleString()}</strong>
+        <small>${p ? `${budgetPct}% of $${totalBudget.toLocaleString()} cap` : 'Suggested benchmark: $5,000'}</small>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Draft Approvals</span><div class="kpi-icon teal">${ICONS.edit}</div></div>
+        <strong>${approvedCount} / ${assetCount}</strong>
+        <small>${pendingCount ? `${pendingCount} waiting for review` : assetCount ? 'All assets approved!' : 'Generate drafts in Builder'}</small>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span class="kpi-label">Total Registrations</span><div class="kpi-icon ok">${ICONS.users}</div></div>
+        <strong>${totalRegs}</strong>
+        <small>${p ? `${activeRegs} active / ${goal} goal` : `${state.history.length} past campaigns`}</small>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <h3>Channel Budget &amp; Est. Registrations</h3>
+          <span class="badge ${p ? 'teal' : 'info'}">${p ? 'Active Plan' : 'Benchmark Preview'}</span>
+        </div>
+        <div class="chart-box">${channelBarSvg(chartItems)}</div>
+        <p class="muted" style="margin-top:.3rem">Numbers above bars show estimated registrations based on channel cost-per-registration (CPR).</p>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <h3>Campaign Readiness</h3>
+          <span class="badge ${st.statusCls}">${statusText}</span>
+        </div>
+        <div class="donut-wrap" style="margin-bottom:1rem">
+          ${donutSvg(p?.launched ? 100 : p ? (assetCount ? 35 + Math.round(approvalPct * 0.55) : 25) : 0, p?.launched ? 'var(--ok)' : 'var(--main)', 'Complete')}
+          <div style="flex:1;min-width:11rem">
+            <div class="funnel-row"><div class="funnel-head"><span>1. Brief</span><span>${p ? 'Done' : 'Pending'}</span></div><div class="bar-wrap"><div class="bar-fill ${p ? 'ok' : ''}" style="width:${p ? 100 : 0}%"></div></div></div>
+            <div class="funnel-row"><div class="funnel-head"><span>2. Channels</span><span>${assetCount ? 'Done' : 'Pending'}</span></div><div class="bar-wrap"><div class="bar-fill ${assetCount ? 'ok' : ''}" style="width:${assetCount ? 100 : 0}%"></div></div></div>
+            <div class="funnel-row"><div class="funnel-head"><span>3. Approvals</span><span>${approvedCount}/${assetCount}</span></div><div class="bar-wrap"><div class="bar-fill ${allApproved ? 'ok' : ''}" style="width:${approvalPct}%"></div></div></div>
+            <div class="funnel-row"><div class="funnel-head"><span>4. Live Goal</span><span>${activeRegs}/${goal || 0}</span></div><div class="bar-wrap"><div class="bar-fill teal" style="width:${goal ? Math.min(100, Math.round(activeRegs / goal * 100)) : 0}%"></div></div></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="ghost" data-go="builder">Open Builder</button>
+          <button type="button" class="ghost" data-go="drafts">Review Drafts</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.15rem">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <h3>Registration Trend</h3>
+          <span class="badge ${activeRegs > 0 ? 'ok' : 'info'}">${activeRegs > 0 ? 'Live Data' : 'Projected Pacing'}</span>
+        </div>
+        <div class="chart-box">${trendAreaSvg(goal || 100, activeRegs)}</div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <h3>Quick Actions</h3>
+        </div>
+        <div class="grid-even" style="grid-template-columns:1fr 1fr;gap:.75rem;margin:0">
+          <button type="button" class="qa-card" data-go="builder"><div class="kpi-icon blue">${ICONS.rocket}</div><strong>New Campaign</strong><span>Brief &amp; channel plan</span></button>
+          <button type="button" class="qa-card" data-go="drafts"><div class="kpi-icon teal">${ICONS.edit}</div><strong>Review Drafts</strong><span>${pendingCount ? `${pendingCount} pending` : 'Compliance check'}</span></button>
+          <button type="button" class="qa-card" id="qaCopy"><div class="kpi-icon warn">${ICONS.link}</div><strong>Copy Signup Link</strong><span>Share /#register page</span></button>
+          <button type="button" class="qa-card" id="qaCsv"><div class="kpi-icon ok">${ICONS.dl}</div><strong>Export CSV</strong><span>Download registrants</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:1.15rem">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <h3>Starter Campaign Templates</h3>
+          <span class="muted">1-click setup</span>
+        </div>
+        <div class="grid-3">
+          ${PRESETS.map((pr, idx) => `
+            <div class="tpl-card">
+              <span class="badge info" style="align-self:flex-start">${esc(pr.tag)}</span>
+              <h4>${esc(pr.label)}</h4>
+              <p class="muted" style="font-size:.86rem">${esc(pr.desc)}</p>
+              <div class="tpl-meta"><span>&#128176; $${pr.budget.toLocaleString()}</span><span>&#127919; ${pr.goal} regs</span></div>
+              <button type="button" class="ghost" style="margin-top:auto" data-use-preset="${idx}">Use Template →</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head">
+          <h3>Recent Activity</h3>
+          <button type="button" class="chip" data-go="activity">View all</button>
+        </div>
+        <div class="timeline">
+          ${recentAudit.length ? recentAudit.map(a => `
+            <div class="tl-item">
+              <div class="tl-dot"></div>
+              <div class="tl-body">
+                <strong>${esc(a.action)}</strong>
+                <span>${esc(a.user)} · ${esc(relTime(a.time))}</span>
+              </div>
+            </div>
+          `).join('') : `<p class="muted">No activity yet. Create your first brief to get started!</p>`}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function viewBuilder(st) {
+  const { p, assetCount, allApproved } = st;
+  const formSrc = draftPreset || p?.brief || {};
+  const stepCls = n => !p ? (n === 1 ? 'current' : '') : p.launched ? 'done' : n === 1 ? 'done' : n === 2 ? (assetCount ? 'done' : 'current') : n === 3 ? (allApproved ? 'done' : assetCount ? 'current' : '') : (allApproved ? 'current' : '');
+
+  return `
+    <div class="stepper">
+      <div class="step ${stepCls(1)}"><b>1</b><span>Event Brief</span></div>
+      <div class="step ${stepCls(2)}"><b>2</b><span>Channels</span></div>
+      <div class="step ${stepCls(3)}"><b>3</b><span>Drafts &amp; Approve</span></div>
+      <div class="step ${stepCls(4)}"><b>4</b><span>Launch &amp; Track</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>1. Event Brief</h2>
+        ${p ? `<button type="button" class="danger" id="resetBtn">${p.launched ? 'Archive & New Campaign' : 'Clear Draft'}</button>` : ''}
+      </div>
+      <div style="margin-bottom:.75rem;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap">
+        <span class="muted">Quick templates:</span>
+        ${PRESETS.map((pr, idx) => `<button type="button" class="chip" data-preset="${idx}">${esc(pr.label)}</button>`).join('')}
+      </div>
+      <form id="b">
+        <div class="form-grid">
+          ${[['eventType','Event type','text'],['program','Program','text'],['title','Campaign title','text'],['date','Date and time','datetime-local'],['audience','Target audience','text'],['goal','Registration goal','number'],['budget','Paid budget ($)','number']]
+            .map(([k, l, t]) => input(k, l, t, formSrc[k] || '', 'required' + (t === 'number' ? ' min="' + (k === 'goal' ? 1 : 0) + '"' : ''))).join('')}
+        </div>
+        <div class="btn-row"><button>Save Brief &amp; Get Recommendations</button></div>
+      </form>
+      <div id="resetConfirm"></div>
+    </div>
+
+    ${p ? `
+      <div class="card">
+        <div class="card-head">
+          <h2>2. Channel Recommendations &amp; Budget</h2>
+          ${!p.launched ? `<div style="display:flex;gap:.4rem"><button type="button" class="ghost" id="selPaid">Select all paid</button><button type="button" class="ghost" id="selNone">Clear</button></div>` : `<span class="badge ok">Locked (Live)</span>`}
+        </div>
+        <div class="channel-grid">
+          ${p.options.map(o => `
+            <div class="channel-card" data-id="${esc(o.id)}" data-cpr="${o.cpr}">
+              <div class="channel-head">
+                <label><input type="checkbox" ${p.assets.some(a => a.id === o.id) ? 'checked' : ''} ${p.launched ? 'disabled' : ''}> ${esc(o.name)}</label>
+                <span class="badge info">$${o.cpr}/reg</span>
+              </div>
+              <div class="muted">${esc(o.audience)}. ${esc(o.why)}.</div>
+              <label>Budget ($)<input type="number" min="0" value="${o.budget}" ${p.launched ? 'disabled' : ''}></label>
+              <span class="est-badge"></span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="bar-wrap" style="margin-top:1rem"><div class="bar-fill" id="budgetBar"></div></div>
+        <p id="total" style="font-weight:700;margin:.4rem 0"></p>
+        ${!p.launched ? `<div class="btn-row"><button type="button" id="approve">Approve Plan &amp; Generate Drafts →</button></div>` : ''}
+      </div>
+    ` : ''}
+  `;
+}
+
+function viewDrafts(st) {
+  const { p, assetCount, allApproved } = st;
+  if (!assetCount) {
+    return `<div class="card empty"><div class="empty-icon">${ICONS.edit}</div><h3>No drafts generated yet</h3><p class="muted">Create an event brief and select your channels first to auto-generate ad copy, landing page, and consent form.</p><div class="btn-row" style="justify-content:center;margin-top:1rem"><button type="button" data-go="builder">Go to Campaign Builder</button><button type="button" class="ghost" id="emptyDemo">Load Sample Campaign</button></div></div>`;
+  }
+  return `
+    <div class="card">
+      <div class="card-head">
+        <h2>Drafts &amp; Compliance Review (${st.approvedCount}/${assetCount} Approved)</h2>
+        ${!p.launched && !allApproved ? `<button type="button" id="approveAll">&#10004; Approve all valid</button>` : allApproved && !p.launched ? `<span class="badge ok">All Ready to Launch!</span>` : ''}
+      </div>
+      ${p.assets.map(a => {
+        const hasPromise = Object.values(a.content).some(v => PROMISE_RE.test(v));
+        const isGoogle = a.id === 'google';
+        const statusCls = a.approved ? 'ok' : hasPromise ? 'err' : 'warn';
+        const statusLbl = a.approved ? 'Approved' : hasPromise ? 'Needs Fix' : 'Pending';
+        return `
+          <form data-asset="${esc(a.id)}">
+            <div class="asset-head">
+              <h3 style="text-transform:capitalize">${esc(a.id)}</h3>
+              <span class="badge ${statusCls}">${statusLbl} · v${a.version + 1}</span>
+            </div>
+            ${preview(a)}
+            ${hasPromise ? `<p class="promise-warn">&#9888; Remove promises of admission, placement, or guaranteed outcomes before approving.</p>` : ''}
+            ${Object.entries(a.content).map(([k, v]) => {
+              const limit = isGoogle ? (k === 'headline' ? 30 : k === 'description' ? 90 : 0) : 0;
+              const over = limit && v.length > limit;
+              return `<label><span class="label-row"><span>${esc(k)}</span>${limit ? `<span class="char-count ${over ? 'over' : ''}" data-limit="${limit}">${v.length}/${limit}</span>` : `<span class="char-count">${v.length} chars</span>`}</span><textarea name="${esc(k)}" ${p.launched ? 'disabled' : ''}>${esc(v)}</textarea></label>`;
+            }).join('')}
+            ${!p.launched ? `<div class="btn-row"><button value="edit">Save edit</button><button value="regenerate">Regenerate</button><button value="approve">Approve saved copy</button></div>` : ''}
+          </form>
+        `;
+      }).join('')}
+      ${!p.launched ? `<div style="margin-top:1rem"><button type="button" id="launch">&#128640; Launch Campaigns</button><div id="confirm"></div></div>`
+        : `<div class="live-banner"><strong>&#10004; Campaign is live!</strong> Launched on ${esc(fmtDate(p.launched.time))}.<br><span class="muted">Active assets: ${esc(p.launched.live.join(', '))}</span><div class="btn-row"><a class="btn-link" href="#register" target="_blank">Open Public Registration Page</a><button type="button" class="ghost" id="copyLinkTop">Copy Link</button></div></div>`}
+    </div>
+  `;
+}
+
+function viewRegistrations(st) {
+  const { p, goal, activeRegs } = st;
+  if (!p?.launched) {
+    return `<div class="card empty"><div class="empty-icon">${ICONS.users}</div><h3>Registration page is not live yet</h3><p class="muted">Approve all draft assets and launch your campaign to start collecting student registrations.</p><div class="btn-row" style="justify-content:center;margin-top:1rem"><button type="button" data-go="${st.assetCount ? 'drafts' : 'builder'}">${st.assetCount ? 'Go to Drafts' : 'Start Campaign Builder'}</button></div></div>`;
+  }
+  const pct = goal ? Math.min(100, Math.round((activeRegs / goal) * 100)) : 0;
+  return `
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-label">Registered</span><strong>${activeRegs}</strong><small>out of ${goal} goal</small></div>
+      <div class="kpi"><span class="kpi-label">Goal Attainment</span><strong>${pct}%</strong><small>${Math.max(0, goal - activeRegs)} remaining</small></div>
+      <div class="kpi"><span class="kpi-label">Cost Per Reg (Est)</span><strong>$${activeRegs ? Math.round(st.allocBudget / activeRegs) : '—'}</strong><small>based on $${st.allocBudget.toLocaleString()} spend</small></div>
+      <div class="kpi"><span class="kpi-label">Consent Rate</span><strong>100%</strong><small>verified opt-in required</small></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>Registrations: ${esc(p.brief.title)}</h2>
+        <div style="display:flex;gap:.45rem;flex-wrap:wrap">
+          <button type="button" class="ghost" id="copyLinkBtn">${ICONS.link} Copy Link</button>
+          <button type="button" class="ghost" id="csvBtn">${ICONS.dl} Export CSV</button>
+          <a class="btn-link" href="#register" target="_blank">Open Public Form</a>
+        </div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill ok" style="width:${pct}%"></div></div>
+      <div class="toolbar">
+        <input type="search" id="regSearch" class="search-input" placeholder="Search name or email..." value="${esc(regFilter)}">
+        <span class="muted">${activeRegs} total registrant(s)</span>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Name</th><th>Email</th><th>Consent</th><th>Registered At</th></tr></thead><tbody id="regBody">${regRowsHtml(p.registrations)}</tbody></table></div>
+    </div>
+  `;
+}
+
+function viewAnalytics(st) {
+  const { p } = st;
+  const chartItems = p ? p.options : BENCHMARKS;
+  const hist = state.history.slice().reverse();
+  return `
+    <div class="grid-even">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><h3>Spend &amp; CPR Mix</h3><span class="badge ${p ? 'teal' : 'info'}">${p ? 'Live Plan' : 'Benchmarks'}</span></div>
+        <div class="chart-box">${channelBarSvg(chartItems)}</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><h3>Goal Pacing Curve</h3><span class="badge ${st.activeRegs ? 'ok' : 'info'}">${st.activeRegs ? 'Active' : 'Projected'}</span></div>
+        <div class="chart-box">${trendAreaSvg(st.goal || 100, st.activeRegs)}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Past Campaigns (${hist.length})</h2></div>
+      ${hist.length ? `<div class="grid-3">${hist.map(x => {
+        const hp = +x.brief.goal ? Math.min(100, Math.round((x.registrations.length / +x.brief.goal) * 100)) : 0;
+        return `<div class="tpl-card"><span class="badge ok" style="align-self:flex-start">Archived</span><h4>${esc(x.brief.title)}</h4><p class="muted">${esc(x.brief.program)} · ${esc(x.brief.eventType)}</p><p class="muted">Budget: $${(+x.brief.budget).toLocaleString()} · Launched ${x.launched ? esc(fmtDate(x.launched.time)) : 'N/A'}</p><div class="bar-wrap"><div class="bar-fill ok" style="width:${hp}%"></div></div><strong>${x.registrations.length} / ${esc(x.brief.goal)} registrations (${hp}%)</strong></div>`;
+      }).join('')}</div>` : `<div class="empty"><p class="muted">No archived campaigns yet. Once you launch and archive a campaign, its results will appear here.</p></div>`}
+    </div>
+  `;
+}
+
+function viewActivity() {
+  return `
+    <div class="card">
+      <div class="card-head">
+        <h2>Audit &amp; Activity Log (${state.audit.length})</h2>
+        <input type="search" id="auditSearch" class="search-input" placeholder="Filter by user or action..." value="${esc(auditFilter)}">
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>Time</th><th>User</th><th>Action</th></tr></thead><tbody id="auditBody">${auditRowsHtml(state.audit)}</tbody></table></div>
+    </div>
+  `;
+}
+
+function viewProfile() {
+  const totalUsers = state.meta?.totalUsers || 0;
+  return `
+    <div class="grid-even">
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><h3>Your Account</h3><span class="badge ok">${esc(currentUser.role)}</span></div>
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.1rem">
+          <div class="avatar" style="width:3.6rem;height:3.6rem;font-size:1.3rem">${esc(initials(currentUser.name))}</div>
+          <div><h2 style="font-size:1.3rem">${esc(currentUser.name)}</h2><p class="muted">${esc(currentUser.email)}</p></div>
+        </div>
+        <div class="perm-list">
+          <div class="perm-row"><span>Workspace accounts</span><strong>${totalUsers} total (${state.meta?.registeredUsers || 0} registered)</strong></div>
+          <div class="perm-row"><span>Total audit events</span><strong>${state.audit.length}</strong></div>
+          <div class="perm-row"><span>Archived campaigns</span><strong>${state.history.length}</strong></div>
+        </div>
+        <div class="btn-row" style="margin-top:1.1rem">
+          <button type="button" class="danger" id="profileLogout">Sign out of account</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0">
+        <div class="card-head"><h3>Role Permissions</h3><span class="badge info">RBAC Active</span></div>
+        <div class="perm-list">
+          <div class="perm-row"><span>Create briefs &amp; channel plans</span><span class="badge ok">Allowed</span></div>
+          <div class="perm-row"><span>Edit, regenerate &amp; approve drafts</span><span class="badge ok">Allowed</span></div>
+          <div class="perm-row"><span>Launch campaigns &amp; view audit log</span><span class="badge ok">Allowed</span></div>
+          <div class="perm-row"><span>Export registrations CSV</span><span class="badge ok">Allowed</span></div>
+          <div class="perm-row"><span>Public registration form (/#register)</span><a href="#register" target="_blank" style="color:var(--main);font-weight:700">Open &nearr;</a></div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function render() {
+  const st = getStats();
+  const titles = {
+    dashboard: ['Dashboard', 'Real-time overview of campaigns, spend & registrations'],
+    builder: ['Campaign Builder', 'Configure event brief, templates & channel budgets'],
+    drafts: ['Drafts & Approvals', 'Preview copy, verify compliance & launch'],
+    registrations: ['Registrations', 'Track attendee sign-ups & export CSV'],
+    analytics: ['Analytics & History', 'Channel performance & archived campaign outcomes'],
+    activity: ['Activity Log', 'Complete timestamped audit trail'],
+    profile: ['Profile & Settings', 'Account info, role permissions & workspace metrics']
+  };
+  const nav = [
+    ['dashboard', 'Dashboard', ICONS.home, ''],
+    ['builder', 'Campaign Builder', ICONS.rocket, ''],
+    ['drafts', 'Drafts & Approvals', ICONS.edit, st.pendingCount ? `${st.pendingCount}` : st.assetCount ? '✓' : ''],
+    ['registrations', 'Registrations', ICONS.users, st.activeRegs ? `${st.activeRegs}` : ''],
+    ['analytics', 'Analytics & History', ICONS.chart, state.history.length ? `${state.history.length}` : ''],
+    ['activity', 'Activity Log', ICONS.clock, ''],
+    ['profile', 'Profile', ICONS.user, '']
+  ];
+  const bodyHtml = {
+    dashboard: () => viewDashboard(st),
+    builder: () => viewBuilder(st),
+    drafts: () => viewDrafts(st),
+    registrations: () => viewRegistrations(st),
+    analytics: () => viewAnalytics(st),
+    activity: () => viewActivity(),
+    profile: () => viewProfile()
+  }[activeView]();
+
+  $('#app').innerHTML = `
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="side-brand">
+          <div class="logo-mark">E3</div>
+          <div><strong>EDMO 360</strong><small>Connected University</small></div>
+        </div>
+        <div class="nav-group">
+          <div class="nav-label">Workspace</div>
+          ${nav.map(([id, label, icon, pill]) => `
+            <button type="button" class="nav-btn ${activeView === id ? 'active' : ''}" data-nav="${id}">
+              ${icon}<span>${label}</span>${pill ? `<span class="nav-pill ${id === 'drafts' && st.pendingCount ? 'hi' : ''}">${esc(pill)}</span>` : ''}
+            </button>
+          `).join('')}
+        </div>
+        <div class="side-footer">
+          <div class="side-user">
+            <div class="avatar">${esc(initials(currentUser.name))}</div>
+            <div><strong>${esc(currentUser.name)}</strong><span>${esc(currentUser.role)}</span></div>
+          </div>
+          <button type="button" class="side-logout" id="logoutBtn">Sign out</button>
+        </div>
+      </aside>
+      <div class="workspace">
+        <div class="topbar">
+          <div class="topbar-title">
+            <h1>${titles[activeView][0]}</h1>
+            <small>${titles[activeView][1]}</small>
+          </div>
+          <div class="topbar-actions">
+            <span class="badge ${st.statusCls}">${st.statusText}</span>
+            <a class="btn-link ghost" href="#register" target="_blank">Public Page</a>
+            ${activeView !== 'builder' ? `<button type="button" data-go="builder">+ Campaign</button>` : ''}
+            <button type="button" class="ghost" id="topLogout" style="display:inline-flex">Sign out</button>
+          </div>
+        </div>
+        <main class="content">${bodyHtml}</main>
+      </div>
+    </div>
+  `;
+
+  // Navigation & Global Handlers
+  document.querySelectorAll('[data-nav],[data-go]').forEach(el => el.onclick = () => {
+    activeView = el.dataset.nav || el.dataset.go;
+    draftPreset = null;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+  if ($('#logoutBtn')) $('#logoutBtn').onclick = signOut;
+  if ($('#topLogout')) $('#topLogout').onclick = signOut;
+  if ($('#profileLogout')) $('#profileLogout').onclick = signOut;
+  if ($('#heroDemo')) $('#heroDemo').onclick = loadDemoCampaign;
+  if ($('#emptyDemo')) $('#emptyDemo').onclick = loadDemoCampaign;
+  if ($('#qaCopy')) $('#qaCopy').onclick = copyPublicLink;
+  if ($('#qaCsv')) $('#qaCsv').onclick = () => {
+    if (!st.p?.registrations?.length) return notify('No registrations yet to export.', 'info');
+    downloadCsv(st.p.registrations, st.p.brief.title);
+  };
+  document.querySelectorAll('[data-use-preset]').forEach(btn => btn.onclick = () => {
+    draftPreset = PRESETS[+btn.dataset.usePreset];
+    activeView = 'builder';
+    notify(`Loaded template: ${draftPreset.label}. Click Save to generate recommendations!`, 'info');
+    render();
+  });
+
+  // Builder view handlers
+  if (activeView === 'builder') {
+    document.querySelectorAll('[data-preset]').forEach(btn => btn.onclick = () => {
+      const pr = PRESETS[+btn.dataset.preset];
+      const form = $('#b');
+      for (const k of ['eventType', 'program', 'title', 'date', 'audience', 'goal', 'budget']) {
+        if (form.elements[k]) form.elements[k].value = pr[k];
+      }
+      notify(`Loaded template: ${pr.label}`, 'info');
+    });
+    $('#b').onsubmit = e => {
+      e.preventDefault(); draftPreset = null;
+      send('/api/brief', values(e.target), 'Brief saved! Select channels below.');
+    };
+    if ($('#resetBtn')) $('#resetBtn').onclick = () => {
+      $('#resetConfirm').innerHTML = `<div class="confirm-box"><span>${st.p.launched ? 'Archive live campaign to Past Campaigns?' : 'Clear current draft?'}</span><button type="button" class="danger" id="yesReset">Confirm</button><button type="button" class="ghost" id="noReset">Cancel</button></div>`;
+      $('#noReset').onclick = () => { $('#resetConfirm').innerHTML = ''; };
+      $('#yesReset').onclick = () => send('/api/reset', {}, st.p.launched ? 'Campaign archived!' : 'Draft cleared.');
+    };
+    if (st.p) {
+      const rows = [...document.querySelectorAll('.channel-card[data-id]')];
+      const picked = () => rows.filter(r => r.querySelector('[type=checkbox]').checked)
+        .map(r => ({ id: r.dataset.id, budget: +r.querySelector('[type=number]').value || 0, cpr: +r.dataset.cpr }));
+      const updateTotal = () => {
+        rows.forEach(r => {
+          const b = +r.querySelector('[type=number]').value || 0;
+          r.querySelector('.est-badge').textContent = `Est. ~${Math.floor(b / +r.dataset.cpr)} registrations`;
+        });
+        const s = picked(), sum = s.reduce((n, o) => n + o.budget, 0), est = s.reduce((n, o) => n + Math.floor(o.budget / o.cpr), 0);
+        const over = sum > +st.p.brief.budget, pct = +st.p.brief.budget > 0 ? Math.min(100, Math.round(sum / +st.p.brief.budget * 100)) : 0;
+        $('#budgetBar').style.width = `${over ? 100 : pct}%`;
+        $('#budgetBar').className = `bar-fill ${over ? 'over' : ''}`;
+        $('#total').innerHTML = `Selected: $${sum.toLocaleString()} of $${(+st.p.brief.budget).toLocaleString()} (${over ? `<span style="color:var(--err)">over budget!</span>` : `$${(+st.p.brief.budget - sum).toLocaleString()} remaining`}) · Est. ~${est} of ${esc(st.p.brief.goal)} regs`;
+      };
+      rows.forEach(r => r.oninput = updateTotal); updateTotal();
+      if ($('#selPaid')) $('#selPaid').onclick = () => { rows.forEach(r => { r.querySelector('[type=checkbox]').checked = r.dataset.id !== 'organic'; }); updateTotal(); };
+      if ($('#selNone')) $('#selNone').onclick = () => { rows.forEach(r => { r.querySelector('[type=checkbox]').checked = false; }); updateTotal(); };
+      if ($('#approve')) $('#approve').onclick = () => send('/api/plan', { selected: picked() }, 'Plan approved! Review your generated drafts.', 'drafts');
+    }
+  }
+
+  // Drafts view handlers
+  if (activeView === 'drafts' && st.p?.assets?.length) {
+    document.querySelectorAll('[data-asset]').forEach(f => {
+      f.querySelectorAll('textarea').forEach(ta => ta.oninput = () => {
+        const c = ta.closest('label').querySelector('.char-count');
+        if (!c) return;
+        const lim = +c.dataset.limit || 0;
+        c.textContent = lim ? `${ta.value.length}/${lim}` : `${ta.value.length} chars`;
+        c.className = `char-count ${lim && ta.value.length > lim ? 'over' : ''}`;
+      });
+      f.onsubmit = e => {
+        e.preventDefault();
+        const act = e.submitter.value;
+        send('/api/asset', { id: f.dataset.asset, action: act, content: values(f) },
+          { edit: 'Edit saved.', regenerate: 'New copy generated!', approve: `${f.dataset.asset} approved!` }[act]);
+      };
+    });
+    if ($('#approveAll')) $('#approveAll').onclick = async () => {
+      const pending = st.p.assets.filter(a => !a.approved);
+      let ok = 0, errs = [];
+      for (const a of pending) {
+        const r = await fetch('/api/asset', { method: 'POST', headers: { authorization: token, 'content-type': 'application/json' }, body: JSON.stringify({ id: a.id, action: 'approve' }) });
+        const d = await r.json();
+        if (r.ok) { state = d; ok++; } else errs.push(`${a.id}: ${d.error}`);
+      }
+      render();
+      if (errs.length) notify(`Approved ${ok}. Issues: ${errs.join(' | ')}`, 'error');
+      else notify(`All ${ok} assets approved! Ready to launch.`, 'success');
+    };
+    if ($('#launch')) $('#launch').onclick = () => {
+      $('#confirm').innerHTML = `<div class="confirm-box"><span>Launch all approved assets? (simulated)</span><button type="button" id="yesLaunch">Confirm Launch</button><button type="button" class="ghost" id="noLaunch">Cancel</button></div>`;
+      $('#noLaunch').onclick = () => { $('#confirm').innerHTML = ''; };
+      $('#yesLaunch').onclick = () => send('/api/launch', { confirm: true }, 'Campaign is now LIVE!', 'registrations');
+    };
+    if ($('#copyLinkTop')) $('#copyLinkTop').onclick = copyPublicLink;
+  }
+
+  if ($('#copyLinkBtn')) $('#copyLinkBtn').onclick = copyPublicLink;
+  if ($('#csvBtn')) $('#csvBtn').onclick = () => downloadCsv(st.p.registrations, st.p.brief.title);
+  if ($('#regSearch')) $('#regSearch').oninput = e => { regFilter = e.target.value; $('#regBody').innerHTML = regRowsHtml(st.p.registrations); };
+  if ($('#auditSearch')) $('#auditSearch').oninput = e => { auditFilter = e.target.value; $('#auditBody').innerHTML = auditRowsHtml(state.audit); };
+}
+
+async function publicPage() {
+  const e = await call('/api/public');
+  if (!e) {
+    $('#app').innerHTML = `<div class="public-wrap"><div class="public-card" style="text-align:center"><div class="logo-row" style="justify-content:center;margin-bottom:1rem"><div class="logo-mark">E3</div><span>Connected University</span></div><h2>No open event yet</h2><p class="muted">Please check back once a campaign has been launched.</p><div class="btn-row" style="justify-content:center;margin-top:1rem"><a class="btn-link" href="#">Back to planner</a></div></div></div>`;
+    return;
+  }
+  $('#app').innerHTML = `
+    <div class="public-wrap">
+      <div class="public-card">
+        <div class="logo-row" style="margin-bottom:1rem"><div class="logo-mark">E3</div><span>Connected University</span></div>
+        <h2 style="font-size:1.55rem;margin-bottom:.35rem">${esc(e.headline)}</h2>
+        <p>${esc(e.description)}</p>
+        <p class="muted" style="margin-bottom:1.1rem"><strong>When:</strong> ${esc(e.date.replace('T', ' at '))}</p>
+        <form id="r">
+          ${input('name', 'Full Name', 'text', '', 'required placeholder="Your name"')}
+          ${input('email', 'Email (use @example.edu)', 'email', '', 'required placeholder="student@example.edu"')}
+          <label class="check-inline" style="margin-top:.65rem"><input type="checkbox" name="consent" required> <span>${esc(e.consentLabel)}</span></label>
+          <button style="width:100%;margin-top:.9rem;padding:.7rem">Register for Event</button>
+        </form>
+      </div>
+    </div>
+  `;
+  $('#r').onsubmit = async ev => {
+    ev.preventDefault();
+    const v = values(ev.target);
+    if (await call('/api/register', { ...v, consent: v.consent === 'on' })) {
+      $('#r').innerHTML = `<div class="live-banner"><strong>&#10004; You are registered!</strong><p class="muted" style="margin:.3rem 0 0">We look forward to seeing you at the event.</p></div>`;
+      notify('Registration confirmed!', 'success');
+    }
+  };
+}
+
+if (location.hash === '#register') publicPage();
+else if (token) loadSession();
+else showAuth('register');
+</script>
+</body>
+</html>
